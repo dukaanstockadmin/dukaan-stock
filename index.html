@@ -1,0 +1,674 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dukaan Stock</title>
+<meta name="claude:search" content="Mobile stock app for a retail shop. Type, scan or use a barcode gun to make bills with several items, download the bill as PDF or copy it for WhatsApp, record incoming goods (GRN), keep an article master with pack size, see live stock, 30/60/90 day sales, profit, expiry alerts, supplier rate increases and dead stock. Similar to a small Vyapar or inventory register, in Hinglish.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one narrow column, five bottom tabs, forms on top and recent entries below. */
+:root {
+  --bg: #F3F6F5; --surface: #FFFFFF; --surface-2: #EAF0EE; --fg: #13201E; --muted: #5A6B67;
+  --line: #D8E1DF; --accent: #0F766E; --accent-fg: #FFFFFF; --accent-soft: #D5EEE9;
+  --good: #166534; --good-bg: #DCF3E3; --warn: #92400E; --warn-bg: #FBEBC8; --bad: #B91C1C; --bad-bg: #FADCDC;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1514; --surface: #152120; --surface-2: #1C2D2B; --fg: #E5EFEC; --muted: #93A6A1;
+    --line: #26393A; --accent: #2DD4BF; --accent-fg: #06201C; --accent-soft: #14423D;
+    --good: #86E0A5; --good-bg: #153B26; --warn: #F5C77A; --warn-bg: #43310F; --bad: #F4A0A0; --bad-bg: #4A1D1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1514; --surface: #152120; --surface-2: #1C2D2B; --fg: #E5EFEC; --muted: #93A6A1;
+  --line: #26393A; --accent: #2DD4BF; --accent-fg: #06201C; --accent-soft: #14423D;
+  --good: #86E0A5; --good-bg: #153B26; --warn: #F5C77A; --warn-bg: #43310F; --bad: #F4A0A0; --bad-bg: #4A1D1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+  padding-inline: 0; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.wrap { max-width: 640px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { padding-block: 18px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font-family: var(--font-head); font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; }
+h2 { font-family: var(--font-head); font-size: 1.1rem; margin: 0 0 10px; }
+.sub { color: var(--muted); font-size: 0.82rem; }
+.stack { display: grid; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.banner { margin-bottom: 14px; background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.tile .k { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.tile .v { font-family: var(--font-head); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+label.f { display: grid; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+input, select, textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 11px 12px; width: 100%; min-width: 0; min-height: 44px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[readonly] { opacity: 0.7; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.row2.end { align-items: end; }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.form { display: grid; gap: 12px; }
+button { font: inherit; border: 0; border-radius: 10px; padding: 12px 16px; min-height: 46px; cursor: pointer; background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+button.ghost { background: var(--surface-2); color: var(--fg); font-weight: 500; }
+button.small { min-height: 34px; padding: 6px 12px; font-size: 0.85rem; }
+button.danger { background: var(--bad-bg); color: var(--bad); }
+button:disabled { opacity: 0.5; cursor: default; }
+.info { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; min-height: 44px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.info b { font-weight: 600; }
+.chip { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 0.76rem; font-weight: 600; white-space: nowrap; }
+.chip.good { background: var(--good-bg); color: var(--good); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.bad { background: var(--bad-bg); color: var(--bad); }
+.chip.mute { background: var(--surface-2); color: var(--muted); }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }
+.item:first-child { border-top: 0; padding-top: 0; }
+.item .name { font-weight: 600; overflow-wrap: anywhere; }
+.item .meta { color: var(--muted); font-size: 0.82rem; overflow-wrap: anywhere; }
+.item .num { text-align: right; font-family: var(--font-head); font-weight: 600; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.item .num small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: 0.74rem; }
+.item.click { cursor: pointer; }
+.empty { text-align: center; padding: 22px 8px; color: var(--muted); display: grid; gap: 12px; justify-items: center; }
+.empty b { color: var(--fg); font-family: var(--font-head); font-size: 1.05rem; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 0.88rem; }
+.check input { width: 22px; min-height: 22px; height: 22px; padding: 0; }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); z-index: 5; }
+nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+nav.tabs a { text-align: center; padding: 14px 2px 13px; font-size: 0.78rem; color: var(--muted); text-decoration: none; border-top: 3px solid transparent; font-weight: 500; }
+nav.tabs a[aria-current="page"] { color: var(--accent); border-top-color: var(--accent); font-weight: 600; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; z-index: 9; max-width: calc(100% - 32px); }
+#toast.bad { background: var(--bad); color: #fff; }
+.search { margin-bottom: 4px; }
+.scroll-x { overflow-x: auto; }
+.cl { border-top: 1px solid var(--line); padding: 10px 0; display: grid; gap: 6px; }
+.cl:first-child { border-top: 0; padding-top: 0; }
+.cl-row { display: grid; grid-template-columns: 72px 92px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.cl-row .num { font-family: var(--font-head); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+textarea { resize: vertical; }
+.scanrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.scanrow button { min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) { .view { animation: fade 0.15s ease-out; } @keyframes fade { from { opacity: 0.4; } to { opacity: 1; } } }
+[hidden]{display:none!important}
+.auth-wrap{max-width:460px;margin:8vh auto;padding:18px}.auth-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:12px}.auth-card h2{margin:0}.auth-note{font-size:.85rem;color:var(--muted)}#authStatus{padding:10px;border-radius:8px;background:var(--surface-2);font-size:.9rem}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+
+<div id="authRoot" class="auth-wrap"><div class="auth-card"><h1>Dukaan Stock</h1><h2>Login / Shop Registration</h2><div id="authStatus">Login screen load ho raha hai...</div></div></div>
+<div id="mainRoot" hidden>
+<div class="wrap">
+  <header class="top"><h1>Dukaan Stock</h1><span class="sub" id="today"></span></header>
+  <div id="banner"></div>
+  <main id="app" class="view"></main>
+</div>
+<nav class="tabs" aria-label="Sections"><div class="in" id="nav"></div></nav>
+<div id="toast" hidden></div>
+</div><!-- mainRoot -->
+
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script>
+(() => {
+  // ---------- helpers ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else if (v === true) n.setAttribute(k, '');
+      else if (v !== false && v != null) n.setAttribute(k, v);
+    }
+    for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(String(c))); }
+    return n;
+  }
+  const inr = n => '\u20B9' + Math.round(n || 0).toLocaleString('en-IN');
+  const num = n => (Math.round((n || 0) * 100) / 100).toLocaleString('en-IN');
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = () => iso(new Date());
+  const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+  const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00') - Date.parse(a + 'T00:00:00')) / 864e5);
+  const prettyDate = s => { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? (s || '') : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const validId = s => /^[A-Za-z0-9_\-.~:@+]{1,60}$/.test(s) && s !== '.' && s !== '..';
+
+  let toastTimer;
+  function toast(msg, kind) {
+    const t = $('#toast'); t.textContent = msg; t.className = kind || ''; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  // ---------- state + store ----------
+  let DL = null, auth = null, firestore = null, shopId = null, currentUser = null;
+  const S = { db: null, articles: {}, grn: [], sales: [], bills: [], shop: {}, loaded: { articles: false, grn: false, sales: false, bills: false }, dbError: false, tab: 'stock' };
+  let localSeq = 0;
+  const ready = () => !S.db || (S.loaded.articles && S.loaded.grn && S.loaded.sales && S.loaded.bills);
+  const firebaseConfig = { apiKey: 'AIzaSyDy89vQA4EL_Q4ecrcpHA6NH36iHcxEejw', authDomain: 'dukaan-stock-ebb80.firebaseapp.com', projectId: 'dukaan-stock-ebb80', storageBucket: 'dukaan-stock-ebb80.firebasestorage.app', messagingSenderId: '324705545122', appId: '1:324705545122:web:f1150342abc7a2c97460fb' };
+  function showAuth(message='') {
+    $('#mainRoot').hidden = true; $('#authRoot').hidden = false;
+    const root=$('#authRoot');
+    const card=el('div',{class:'auth-card'},el('h1',{text:'Dukaan Stock'}),el('h2',{text:'Login / Shop Registration'}),
+      field('Email',el('input',{id:'authEmail',type:'email',autocomplete:'email',placeholder:'you@example.com'})),
+      field('Password',el('input',{id:'authPass',type:'password',autocomplete:'current-password',placeholder:'Password (min 6 characters)'})),
+      field('Shop name (new registration only)',el('input',{id:'authShop',placeholder:'Aapki dukaan ka naam'})),
+      el('button',{text:'Login',onclick:login}),
+      el('button',{class:'ghost',text:'Nayi dukaan register karo',onclick:registerShop}),
+      el('button',{class:'ghost',text:'Forgot password?',onclick:resetPassword}),
+      el('div',{id:'authStatus',text:message||'Registration ke baad Master Admin approval zaroori hai.'}),
+      el('div',{class:'auth-note',text:'Aapka data login ke baad cloud par aapki dukaan ke alag account mein save hoga.'}));
+    root.replaceChildren(card);
+  }
+  function authMsg(m){const n=$('#authStatus');if(n)n.textContent=m;}
+  async function login(){try{await auth.signInWithEmailAndPassword($('#authEmail').value.trim(),$('#authPass').value); }catch(e){authMsg('Login nahi hua: '+(e.code||e.message));}}
+  async function registerShop(){
+    const email=$('#authEmail').value.trim(), pass=$('#authPass').value, name=$('#authShop').value.trim();
+    if(!email||pass.length<6||!name){authMsg('Email, 6+ character password aur shop name bharo.');return;}
+    try{const cred=await auth.createUserWithEmailAndPassword(email,pass);const id=firestore.collection('shopRequests').doc().id;
+      await firestore.collection('shopRequests').doc(id).set({uid:cred.user.uid,email,shopName:name,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      await auth.signOut();showAuth('Registration request submit ho gayi. Master Admin approval ke baad login karna.');
+    }catch(e){authMsg('Registration nahi hui: '+(e.code||e.message));}
+  }
+  async function resetPassword(){const email=$('#authEmail').value.trim();if(!email){authMsg('Pehle email address bharo.');return;}try{await auth.sendPasswordResetEmail(email);authMsg('Password reset link email par bhej diya.');}catch(e){authMsg('Reset email nahi bheja: '+(e.code||e.message));}}
+  async function changePassword(){const p=prompt('Naya password (kam se kam 6 characters)');if(!p)return;if(p.length<6)return toast('Password kam se kam 6 characters ka hona chahiye.','bad');try{await currentUser.updatePassword(p);toast('Password update ho gaya.');}catch(e){toast('Dobara login karke password change karo.','bad');}}
+  function makeTenantDb(){return {collection:(col)=>firestore.collection('shops').doc(shopId).collection(col),doc:(path)=>firestore.doc('shops/'+shopId+'/'+path)};}
+  function addAccountControls(){const h=$('header.top');if(!h||$('#accountMenu'))return;const box=el('span',{id:'accountMenu',class:'actions'},el('button',{class:'ghost small',text:'Password',onclick:changePassword}),el('button',{class:'ghost small',text:'Logout',onclick:()=>auth.signOut()}));h.append(box);}
+
+  async function put(col, id, data) {
+    if (!S.db) throw new Error('Login required');
+    if (S.db) {
+      const ref = id ? S.db.collection(col).doc(id) : S.db.collection(col).doc();
+      await ref.set(data);
+    } else if (col === 'articles') S.articles[id] = { ...data, barcode: id };
+    else if (col === 'settings') S.shop = { ...data };
+    else S[col].push({ ...data, _id: id || 'l' + (++localSeq) });
+    refresh();
+  }
+  async function remove(col, id) {
+    if (!S.db) throw new Error('Login required');
+    if (S.db) await S.db.collection(col).doc(id).delete();
+    else if (col === 'articles') delete S.articles[id];
+    else S[col] = S[col].filter(x => x._id !== id);
+    refresh();
+  }
+  const fail = e => toast(e && e.code === 'invalid_argument' ? 'Is link pe aapko edit karne ka access nahi hai.' : 'Save nahi hua. Dobara try karo.', 'bad');
+
+  // ---------- numbers ----------
+  function compute() {
+    const t = today(), rows = {};
+    for (const a of Object.values(S.articles)) rows[a.barcode] = { a, bought: 0, cost: 0, sold: 0, rev: 0, s30: 0, s60: 0, s90: 0, last: null, firstIn: null, batches: [] };
+    for (const g of S.grn) {
+      const r = rows[g.barcode]; if (!r) continue;
+      r.bought += g.pcs; r.cost += g.pcs * g.rate;
+      if (!r.firstIn || g.date < r.firstIn) r.firstIn = g.date;
+      r.batches.push({ g, left: g.pcs });
+    }
+    for (const s of S.sales) {
+      const r = rows[s.barcode]; if (!r) continue;
+      r.sold += s.qty; r.rev += s.qty * s.rate;
+      const d = daysBetween(s.date, t);
+      if (d >= 0 && d <= 30) r.s30 += s.qty;
+      if (d >= 0 && d <= 60) r.s60 += s.qty;
+      if (d >= 0 && d <= 90) r.s90 += s.qty;
+      if (!r.last || s.date > r.last) r.last = s.date;
+    }
+    for (const r of Object.values(rows)) {
+      r.stock = r.bought - r.sold;
+      r.avg = r.bought ? r.cost / r.bought : (r.a.lastBuy || 0);
+      r.value = Math.max(0, r.stock) * r.avg;
+      r.profit = r.rev - r.sold * r.avg;
+      const perDay = r.s30 / 30;
+      r.daysLeft = perDay > 0 ? r.stock / perDay : null;
+      const ref = r.last || r.firstIn;
+      r.idle = r.stock > 0 && ref ? daysBetween(ref, t) : 0;
+      // first-expiry-first-out: sold pieces use up the earliest-expiring batches first
+      let eat = r.sold;
+      r.batches.sort((x, y) => (x.g.expiry || '9999').localeCompare(y.g.expiry || '9999'));
+      for (const b of r.batches) { const use = Math.min(b.left, eat); b.left -= use; eat -= use; }
+      if (!r.bought) r.status = ['Maal entry nahi', 'mute', 6];
+      else if (r.stock <= 0) r.status = ['Khatam', 'bad', 0];
+      else if (r.daysLeft != null && r.daysLeft <= 7) r.status = ['Order karo', 'bad', 1];
+      else if (r.daysLeft != null && r.daysLeft <= 14) r.status = ['Jaldi khatam', 'warn', 2];
+      else if (r.idle >= 90) r.status = ['Dead stock', 'bad', 3];
+      else if (r.idle >= 60) r.status = ['Slow', 'warn', 4];
+      else r.status = ['OK', 'good', 5];
+    }
+    return rows;
+  }
+  const chip = (text, kind) => el('span', { class: 'chip ' + kind, text });
+  const rateChip = (rate, master) => {
+    if (!(rate > 0) || !(master > 0)) return null;
+    const p = rate / master - 1;
+    if (p > 0.05) return chip('Rate badha ' + Math.round(p * 100) + '%', 'bad');
+    if (p < -0.05) return chip('Rate kam ' + Math.round(-p * 100) + '%', 'good');
+    return chip('Rate theek', 'good');
+  };
+  function delBtn(onConfirm) {
+    const b = el('button', { class: 'ghost small', text: 'Hatao' });
+    let armed = false, timer;
+    b.addEventListener('click', async () => {
+      if (!armed) { armed = true; b.textContent = 'Pakka?'; b.className = 'danger small'; timer = setTimeout(() => { armed = false; b.textContent = 'Hatao'; b.className = 'ghost small'; }, 3000); return; }
+      clearTimeout(timer); b.disabled = true;
+      try { await onConfirm(); } catch (e) { fail(e); b.disabled = false; }
+    });
+    return b;
+  }
+  function field(label, input, extra) { return el('label', { class: 'f' }, label, input, extra); }
+
+  // ---------- barcode scan from a camera photo ----------
+  // A live camera preview is not allowed inside an artifact, so the Scan button opens the phone camera, takes one photo and reads the barcode from it.
+  let zxPromise;
+  function loadZX() {
+    if (!zxPromise) zxPromise = new Promise((res, rej) => {
+      if (window.ZXing) return res(window.ZXing);
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+      s.onload = () => res(window.ZXing); s.onerror = () => { zxPromise = null; rej(new Error('lib')); };
+      document.head.append(s);
+    });
+    return zxPromise;
+  }
+  async function decodeFile(file) {
+    if ('BarcodeDetector' in window) {
+      try { const found = await new window.BarcodeDetector().detect(await createImageBitmap(file)); if (found.length) return found[0].rawValue; } catch (e) { /* fall through to the library */ }
+    }
+    const Z = await loadZX(), url = URL.createObjectURL(file);
+    try { const r = await new Z.BrowserMultiFormatReader().decodeFromImageUrl(url); return r.getText(); } finally { URL.revokeObjectURL(url); }
+  }
+  function scanBtn(input, after) {
+    const f = el('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true });
+    const b = el('button', { class: 'ghost', type: 'button', text: 'Scan', onclick: () => f.click() });
+    f.addEventListener('change', async () => {
+      const file = f.files[0]; f.value = ''; if (!file) return;
+      b.disabled = true; b.textContent = 'Padh raha...';
+      try {
+        const code = String(await decodeFile(file)).trim();
+        input.value = code; input.dispatchEvent(new Event('input', { bubbles: true }));
+        toast('Barcode: ' + code); if (after) after();
+      } catch (e) { toast('Barcode nahi padha. Paas se, seedhi aur saaf photo lo, ya type karo.', 'bad'); }
+      finally { b.disabled = false; b.textContent = 'Scan'; }
+    });
+    return el('div', { class: 'scanrow' }, input, b, f);
+  }
+
+  // ---------- example data ----------
+  async function seed() {
+    const A = [
+      ['1001', 'ART001', 'Biscuit Box', 'Sharma Traders', 'Snacks', 'Box', '24 pcs', 24, 40, 50, 55],
+      ['1002', 'ART002', 'Tea 500g', 'Gupta Agency', 'Beverages', 'Pkt', '500 g', 1, 110, 135, 150],
+      ['1003', 'ART003', 'Salt 1kg', 'City Foods', 'Grocery', 'Pkt', '1 kg', 1, 8, 10, 12],
+      ['1004', 'ART004', 'Detergent 1kg', 'Gupta Agency', 'Home care', 'Pkt', '1 kg', 1, 70, 85, 95]
+    ];
+    const G = [['1001', 10, 40, 80, 'B01', 25], ['1002', 150, 110, 60, 'B02', 120], ['1003', 300, 8, 40, 'B03', 300], ['1004', 60, 70, 120, 'B04', 200]];
+    const L = [['1001', 40, 50, 45], ['1001', 20, 50, 3], ['1001', 25, 50, 12], ['1001', 15, 50, 25], ['1002', 30, 135, 40], ['1002', 70, 135, 5], ['1002', 40, 135, 15], ['1003', 120, 10, 35], ['1003', 60, 10, 8], ['1004', 10, 85, 100]];
+    for (const a of A) await put('articles', a[0], { code: a[1], name: a[2], supplier: a[3], category: a[4], uom: a[5], packSize: a[6], pcsPerPack: a[7], lastBuy: a[8], sell: a[9], mrp: a[10], demo: true });
+    for (const g of G) { const a = A.find(x => x[0] === g[0]); await put('grn', null, { date: addDays(-g[3]), barcode: g[0], packs: g[1], pcsPerPack: a[7], pcs: g[1] * a[7], rate: g[2], master: a[8], supplier: a[3], batch: g[4], expiry: addDays(g[5]), demo: true }); }
+    for (const s of L) await put('sales', null, { date: addDays(-s[3]), barcode: s[0], qty: s[1], rate: s[2], demo: true });
+  }
+  async function clearDemo() {
+    for (const [col, list] of [['sales', S.sales], ['grn', S.grn]]) for (const x of list.filter(x => x.demo)) await remove(col, x._id);
+    for (const a of Object.values(S.articles).filter(x => x.demo)) await remove('articles', a.barcode);
+  }
+
+  // ---------- views ----------
+  const V = {};
+
+  // Stock
+  V.stock = (() => {
+    const search = el('input', { class: 'search', type: 'search', placeholder: 'Naam ya barcode se dhundo', id: 'stockSearch', oninput: () => update() });
+    const tiles = el('div', { class: 'tiles' });
+    const list = el('div', { class: 'card' });
+    const root = el('div', { class: 'stack' }, tiles, search, list);
+    function update() {
+      const rows = Object.values(compute());
+      const q = search.value.trim().toLowerCase();
+      tiles.replaceChildren(
+        tile('Stock value', inr(rows.reduce((s, r) => s + r.value, 0))),
+        tile('Articles', rows.length),
+        tile('Order karo', rows.filter(r => r.status[2] <= 1).length));
+      const shown = rows.filter(r => !q || r.a.name.toLowerCase().includes(q) || r.a.barcode.includes(q)).sort((x, y) => x.status[2] - y.status[2] || x.a.name.localeCompare(y.a.name));
+      if (!rows.length) { list.replaceChildren(emptyState()); return; }
+      list.replaceChildren(...shown.map(r => el('div', { class: 'item' },
+        el('div', {}, el('div', { class: 'name', text: r.a.name }),
+          el('div', { class: 'meta', text: r.a.barcode + ' \u00B7 ' + (r.a.category || '') }),
+          el('div', { class: 'meta', text: '30 din: ' + num(r.s30) + ' pcs \u00B7 Value ' + inr(r.value) + (r.daysLeft != null ? ' \u00B7 ' + Math.floor(r.daysLeft) + ' din ka maal' : '') }),
+          el('div', {}, chip(r.status[0], r.status[1]))),
+        el('div', { class: 'num' }, num(r.stock), el('small', { text: 'pcs' })))));
+      if (!shown.length) list.replaceChildren(el('div', { class: 'empty', text: 'Koi article nahi mila.' }));
+    }
+    return { root, update };
+  })();
+  function tile(k, v) { return el('div', { class: 'tile' }, el('div', { class: 'k', text: k }), el('div', { class: 'v', text: v })); }
+  function emptyState() {
+    return el('div', { class: 'empty' }, el('b', { text: 'Abhi koi article nahi hai' }),
+      el('span', { text: 'Pehle Articles tab me maal ka barcode, naam aur rate daalo. Ya example data daal kar app dekh lo.' }),
+      el('div', { class: 'actions' },
+        el('button', { text: 'Example data daalo', onclick: async e => { e.target.disabled = true; try { await seed(); toast('Example data aa gaya'); } catch (x) { fail(x); e.target.disabled = false; } } }),
+        el('button', { class: 'ghost', text: 'Pehla article banao', onclick: () => { location.hash = 'articles'; } })));
+  }
+
+  // Sale / bill
+  const money = n => (Math.round((n || 0) * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const inr2 = n => '\u20B9' + money(n);
+  function billText(b) {
+    const s = S.shop || {}, L = [];
+    if (s.name) L.push('*' + s.name + '*'); if (s.address) L.push(s.address); if (s.phone) L.push('Ph: ' + s.phone);
+    L.push('Bill: ' + b.no + ' | ' + prettyDate(b.date) + (b.time ? ' ' + b.time : ''));
+    if (b.customer) L.push('Customer: ' + b.customer);
+    L.push('------------------');
+    for (const i of b.items) L.push(i.name + ': ' + num(i.qty) + ' x ' + inr2(i.rate) + ' = ' + inr2(i.qty * i.rate));
+    L.push('------------------', 'Total: ' + inr2(b.total), 'Dhanyavaad!');
+    return L.join('\n');
+  }
+  function billLines(b) {
+    const s = S.shop || {}, W = 60, L = [];
+    const C = t => { t = String(t).slice(0, W); return ' '.repeat(Math.floor((W - t.length) / 2)) + t; };
+    const fit = (t, n) => String(t).slice(0, n).padEnd(n), R = (t, n) => String(t).padStart(n);
+    if (s.name) L.push(C(s.name.toUpperCase())); if (s.address) L.push(C(s.address)); if (s.phone) L.push(C('Ph: ' + s.phone));
+    L.push('='.repeat(W), 'Bill No: ' + b.no + '   Date: ' + prettyDate(b.date) + (b.time ? ' ' + b.time : ''));
+    if (b.customer) L.push('Customer: ' + b.customer);
+    L.push('-'.repeat(W), fit('Item', 26) + ' ' + R('Qty', 5) + ' ' + R('Rate', 10) + ' ' + R('Amount', 12), '-'.repeat(W));
+    for (const i of b.items) L.push(fit(i.name, 26) + ' ' + R(num(i.qty), 5) + ' ' + R(money(i.rate), 10) + ' ' + R(money(i.qty * i.rate), 12));
+    L.push('-'.repeat(W), R('TOTAL  Rs. ' + money(b.total), W), '='.repeat(W), C('Dhanyavaad! Phir aaiyega.'));
+    return L;
+  }
+  // ---------- bill as PDF (plain Courier text, A5, built by hand so no library is needed) ----------
+  function pdfBlob(lines) {
+    const W = 420, H = 595, M = 30, LH = 13, per = Math.floor((H - 2 * M) / LH);
+    const esc = s => String(s).replace(/[^\x20-\x7E]/g, '?').replace(/([\\()])/g, '\\$1');
+    const pages = [];
+    for (let i = 0; i < lines.length; i += per) pages.push(lines.slice(i, i + per));
+    if (!pages.length) pages.push(['']);
+    const objs = [];
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[2] = '<< /Type /Pages /Kids [' + pages.map((_, i) => (4 + 2 * i) + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>';
+    pages.forEach((pl, i) => {
+      objs[4 + 2 * i] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 3 0 R >> >> /Contents ' + (5 + 2 * i) + ' 0 R >>';
+      const body = 'BT /F1 10 Tf ' + LH + ' TL ' + M + ' ' + (H - M) + ' Td ' + pl.map(l => '(' + esc(l) + ') Tj T*').join(' ') + ' ET';
+      objs[5 + 2 * i] = '<< /Length ' + body.length + ' >>\nstream\n' + body + '\nendstream';
+    });
+    let out = '%PDF-1.4\n'; const off = [];
+    for (let n = 1; n < objs.length; n++) { off[n] = out.length; out += n + ' 0 obj\n' + objs[n] + '\nendobj\n'; }
+    const xref = out.length;
+    out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n' + off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+    out += 'trailer\n<< /Size ' + objs.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    return new Blob([out], { type: 'application/pdf' });
+  }
+  function billActions(b, extra) {
+    const box = el('div', { class: 'stack' });
+    const row = el('div', { class: 'actions' },
+      el('button', { class: 'small', type: 'button', text: 'PDF download', onclick: async () => {
+        if (!DL) return toast('Is view me download nahi ho sakta', 'bad');
+        try { await DL.save({ filename: 'Bill ' + b.no + '.pdf', data: pdfBlob(billLines(b)) }); toast('Bill PDF save ho gaya'); }
+        catch (e) { if (!e || e.code !== 'declined') toast('PDF save nahi hua', 'bad'); }
+      } }),
+      el('button', { class: 'ghost small', type: 'button', text: 'Text copy', onclick: async () => {
+        const t = billText(b);
+        try { await navigator.clipboard.writeText(t); toast('Bill ka text copy ho gaya'); }
+        catch (e) { const ta = el('textarea', { readonly: true, rows: '7' }); ta.value = t; box.append(ta); ta.focus(); ta.select(); }
+      } }), extra);
+    box.append(row); return box;
+  }
+  V.sale = (() => {
+    const bc = el('input', { id: 'saleBarcode', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Barcode type ya scan karo', oninput: () => { autoRate(); update(); }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); qty.focus(); } } });
+    const qty = el('input', { id: 'saleQty', type: 'number', inputmode: 'numeric', min: '1', placeholder: 'Pcs' });
+    const rate = el('input', { id: 'saleRate', type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: '\u20B9 per pc' });
+    const date = el('input', { id: 'saleDate', type: 'date', value: today() });
+    const customer = el('input', { id: 'saleCustomer', placeholder: 'Customer ka naam (optional)' });
+    const info = el('div', { class: 'info' });
+    const btn = el('button', { text: 'Sale save karo', onclick: save });
+    const billCard = el('div', { class: 'card stack' });
+    const recent = el('div', { class: 'card' });
+    const picked = new Set();
+    let lastCode = '';
+    function autoRate() { const a = S.articles[bc.value.trim()]; if (a && bc.value.trim() !== lastCode) { rate.value = a.sell || ''; } lastCode = bc.value.trim(); }
+    async function save() {
+      const code = bc.value.trim(), a = S.articles[code];
+      if (!a) return toast('Ye barcode Articles me nahi hai', 'bad');
+      const q = +qty.value, r = +rate.value;
+      if (!(q > 0)) return toast('Qty daalo (pcs me)', 'bad');
+      if (!(r >= 0) || rate.value === '') return toast('Sell rate daalo', 'bad');
+      if (!date.value) return toast('Date daalo', 'bad');
+      const row = compute()[code];
+      if (q > row.stock) return toast('Stock sirf ' + num(row.stock) + ' pcs hai', 'bad');
+      const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      btn.disabled = true;
+      try { await put('sales', id, { date: date.value, barcode: code, qty: q, rate: r }); picked.add(id); qty.value = ''; bc.value = ''; rate.value = ''; lastCode = ''; toast('Sale save ho gayi. Neeche se bill le sakte ho'); bc.focus(); }
+      catch (e) { fail(e); } finally { btn.disabled = false; update(); }
+    }
+    function selectedBill() {
+      const sel = S.sales.filter(s => picked.has(s._id)); if (!sel.length) return null;
+      const now = new Date(), d = sel.map(s => s.date).sort().pop();
+      const items = sel.map(s => ({ barcode: s.barcode, name: (S.articles[s.barcode] || {}).name || s.barcode, qty: s.qty, rate: s.rate }));
+      return { no: 'B' + d.replace(/-/g, '').slice(2) + '-' + pad(now.getHours()) + pad(now.getMinutes()), date: d, time: pad(now.getHours()) + ':' + pad(now.getMinutes()), customer: customer.value.trim(), items, total: items.reduce((s, i) => s + i.qty * i.rate, 0) };
+    }
+    const root = el('div', { class: 'stack' },
+      el('div', { class: 'card form' }, el('h2', { text: 'Sale' }), field('Barcode', scanBtn(bc, () => qty.focus())), info,
+        el('div', { class: 'row2' }, field('Qty (pcs)', qty), field('Sell rate (\u20B9)', rate)), field('Date', date), btn),
+      billCard, recent);
+    function update() {
+      const code = bc.value.trim(), a = S.articles[code], row = a && compute()[code];
+      if (!code) info.replaceChildren(el('span', { class: 'sub', text: 'Barcode daalo, naam aur stock yaha dikhega.' }));
+      else if (!a) info.replaceChildren(chip('Article nahi mila', 'bad'), el('span', { class: 'sub', text: 'Pehle Articles tab me add karo.' }));
+      else info.replaceChildren(el('b', { text: a.name }), el('span', { text: 'Stock ' + num(row.stock) + ' pcs' }), el('span', { text: 'MRP ' + inr(a.mrp) }), chip(row.status[0], row.status[1]));
+      for (const id of [...picked]) if (!S.sales.some(s => s._id === id)) picked.delete(id);
+      const list = [...S.sales].sort((x, y) => y.date.localeCompare(x.date) || (y._id > x._id ? 1 : -1)).slice(0, 15);
+      recent.replaceChildren(el('h2', { text: 'Pichli sale' }), el('div', { class: 'sub', text: 'Bill ke liye sale ke aage tick lagao. Kai sale ka ek bill bhi ban sakta hai.' }), ...(list.length ? list.map(s => {
+        const cb = el('input', { type: 'checkbox', 'aria-label': 'Bill me jodo', onchange: e => { if (e.target.checked) picked.add(s._id); else picked.delete(s._id); update(); } });
+        cb.checked = picked.has(s._id);
+        return el('div', { class: 'item' },
+          el('div', {}, el('label', { class: 'check' }, cb, el('span', { class: 'name', text: (S.articles[s.barcode] || {}).name || s.barcode })), el('div', { class: 'meta', text: prettyDate(s.date) + ' \u00B7 ' + num(s.qty) + ' pcs \u00D7 ' + inr(s.rate) }), delBtn(() => remove('sales', s._id))),
+          el('div', { class: 'num' }, inr(s.qty * s.rate)));
+      }) : [el('div', { class: 'sub', text: 'Abhi koi sale nahi.' })]));
+      const bill = selectedBill();
+      billCard.replaceChildren(...(bill ? [
+        el('h2', { text: 'Bill: ' + bill.items.length + ' sale, total ' + inr2(bill.total) }),
+        field('Customer ka naam (optional)', customer),
+        billActions(bill, el('button', { class: 'ghost small', type: 'button', text: 'Tick hatao', onclick: () => { picked.clear(); update(); } }))
+      ] : [el('b', { text: 'Bill' }), el('div', { class: 'sub', text: 'Neeche pichli sale me tick lagao, yaha PDF aur text bill milega.' })]));
+    }
+    return { root, update };
+  })();
+
+  // GRN
+  V.grn = (() => {
+    const bc = el('input', { id: 'grnBarcode', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Barcode type karo', oninput: () => { fill(); update(); }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); packs.focus(); } } });
+    const packs = el('input', { id: 'grnPacks', type: 'number', inputmode: 'numeric', min: '1', placeholder: 'Box / pack', oninput: () => update() });
+    const rate = el('input', { id: 'grnRate', type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: '\u20B9 per pc', oninput: () => update() });
+    const supplier = el('input', { id: 'grnSupplier', placeholder: 'Supplier' });
+    const batch = el('input', { id: 'grnBatch', placeholder: 'Batch no.' });
+    const expiry = el('input', { id: 'grnExpiry', type: 'date' });
+    const date = el('input', { id: 'grnDate', type: 'date', value: today() });
+    const upd = el('input', { id: 'grnUpdMaster', type: 'checkbox' });
+    const info = el('div', { class: 'info' });
+    const calc = el('div', { class: 'info' });
+    const btn = el('button', { text: 'Maal aaya save karo', onclick: save });
+    const recent = el('div', { class: 'card' });
+    let lastCode = '';
+    function fill() { const code = bc.value.trim(), a = S.articles[code]; if (a && code !== lastCode) { rate.value = a.lastBuy || ''; supplier.value = a.supplier || ''; } lastCode = code; }
+    async function save() {
+      const code = bc.value.trim(), a = S.articles[code];
+      if (!a) return toast('Ye barcode Articles me nahi hai', 'bad');
+      const p = +packs.value, r = +rate.value;
+      if (!(p > 0)) return toast('Kitne ' + (a.uom || 'pack') + ' aaye, daalo', 'bad');
+      if (!(r > 0)) return toast('Buy rate daalo', 'bad');
+      if (!date.value) return toast('Date daalo', 'bad');
+      const ppp = a.pcsPerPack || 1;
+      btn.disabled = true;
+      try {
+        await put('grn', null, { date: date.value, barcode: code, packs: p, pcsPerPack: ppp, pcs: p * ppp, rate: r, master: a.lastBuy || 0, supplier: supplier.value.trim(), batch: batch.value.trim(), expiry: expiry.value || '' });
+        if (upd.checked) await put('articles', code, { ...a, lastBuy: r });
+        for (const i of [bc, packs, rate, supplier, batch, expiry]) i.value = '';
+        upd.checked = false; lastCode = ''; toast('Maal entry ho gayi'); bc.focus();
+      } catch (e) { fail(e); } finally { btn.disabled = false; update(); }
+    }
+    const root = el('div', { class: 'stack' },
+      el('div', { class: 'card form' }, el('h2', { text: 'Maal aaya (GRN)' }), field('Barcode', scanBtn(bc, () => packs.focus())), info,
+        el('div', { class: 'row2' }, field('Qty (box / pack)', packs), field('Buy rate per pc (\u20B9)', rate)), calc,
+        el('div', { class: 'row2' }, field('Supplier', supplier), field('Batch', batch)),
+        el('div', { class: 'row2' }, field('Expiry date', expiry), field('Date', date)),
+        el('label', { class: 'check' }, upd, 'Last buy rate ko bhi ye naya rate bana do'), btn),
+      recent);
+    function update() {
+      const code = bc.value.trim(), a = S.articles[code];
+      if (!code) info.replaceChildren(el('span', { class: 'sub', text: 'Barcode daalo, naam aur pack size yaha dikhega.' }));
+      else if (!a) info.replaceChildren(chip('Article nahi mila', 'bad'), el('span', { class: 'sub', text: 'Pehle Articles tab me add karo.' }));
+      else info.replaceChildren(el('b', { text: a.name }), el('span', { text: (a.uom || '') + ' \u00B7 ' + (a.packSize || '') + ' \u00B7 ' + (a.pcsPerPack || 1) + ' pcs per pack' }));
+      if (a) {
+        const p = +packs.value || 0, ppp = a.pcsPerPack || 1, r = +rate.value || 0;
+        calc.replaceChildren(el('span', { text: p + ' \u00D7 ' + ppp + ' = ' }), el('b', { text: num(p * ppp) + ' pcs' }), r ? el('span', { text: 'Kul ' + inr(p * ppp * r) }) : null, rateChip(r, a.lastBuy), a.lastBuy ? el('span', { class: 'sub', text: 'Last rate ' + inr(a.lastBuy) }) : null);
+      } else calc.replaceChildren(el('span', { class: 'sub', text: 'Pcs aur total amount yaha dikhega.' }));
+      const list = [...S.grn].sort((x, y) => y.date.localeCompare(x.date) || (y._id > x._id ? 1 : -1)).slice(0, 10);
+      recent.replaceChildren(el('h2', { text: 'Pichla maal' }), ...(list.length ? list.map(g => el('div', { class: 'item' },
+        el('div', {}, el('div', { class: 'name', text: (S.articles[g.barcode] || {}).name || g.barcode }),
+          el('div', { class: 'meta', text: prettyDate(g.date) + ' \u00B7 ' + num(g.packs) + ' pack = ' + num(g.pcs) + ' pcs \u00B7 ' + inr(g.rate) + '/pc' + (g.supplier ? ' \u00B7 ' + g.supplier : '') }),
+          el('div', {}, rateChip(g.rate, g.master)), delBtn(() => remove('grn', g._id))),
+        el('div', { class: 'num' }, inr(g.pcs * g.rate)))) : [el('div', { class: 'sub', text: 'Abhi koi entry nahi.' })]));
+    }
+    return { root, update };
+  })();
+
+  // Articles
+  V.articles = (() => {
+    const F = {};
+    const mk = (id, ph, o) => (F[id] = el('input', { id: 'art_' + id, placeholder: ph || '', autocomplete: 'off', ...(o || {}) }));
+    mk('barcode', 'Barcode', { inputmode: 'numeric' }); mk('code', 'ART001'); mk('name', 'Article ka naam'); mk('supplier', 'Supplier'); mk('category', 'Category');
+    F.uom = el('select', { id: 'art_uom' }, ['Pcs', 'Pkt', 'Box', 'Kg', 'Ltr', 'Dozen'].map(u => el('option', { value: u, text: u })));
+    mk('packSize', '24 pcs / 500 g'); mk('pcsPerPack', '1', { type: 'number', inputmode: 'numeric', min: '1' }); mk('lastBuy', '\u20B9', { type: 'number', inputmode: 'decimal', step: '0.01' });
+    mk('sell', '\u20B9', { type: 'number', inputmode: 'decimal', step: '0.01' }); mk('mrp', '\u20B9', { type: 'number', inputmode: 'decimal', step: '0.01' });
+    F.pcsPerPack.value = '1';
+    const margin = el('div', { class: 'sub' });
+    let editing = null;
+    const formTitle = el('h2', { text: 'Naya article' });
+    const btn = el('button', { text: 'Article save karo', onclick: save });
+    const form = el('div', { class: 'card form', hidden: true },
+      formTitle, field('Barcode', scanBtn(F.barcode)), el('div', { class: 'row2' }, field('Article code', F.code), field('UOM', F.uom)), field('Article naam', F.name),
+      el('div', { class: 'row2' }, field('Supplier', F.supplier), field('Category', F.category)),
+      el('div', { class: 'row2' }, field('Pack size', F.packSize), field('Pcs per pack', F.pcsPerPack)),
+      el('div', { class: 'row3' }, field('Last buy / pc', F.lastBuy), field('Sell / pc', F.sell), field('MRP', F.mrp)), margin,
+      el('div', { class: 'actions' }, btn, el('button', { class: 'ghost', text: 'Band karo', onclick: () => { form.hidden = true; } })));
+    const search = el('input', { id: 'artSearch', type: 'search', placeholder: 'Naam ya barcode se dhundo', oninput: () => update() });
+    const list = el('div', { class: 'card' });
+    const addBtn = el('button', { text: '+ Naya article', onclick: () => open(null) });
+    function open(a) {
+      editing = a ? a.barcode : null; form.hidden = false;
+      formTitle.textContent = a ? 'Article badlo' : 'Naya article';
+      F.barcode.readOnly = !!a;
+      const d = a || { code: 'ART' + String(Object.keys(S.articles).length + 1).padStart(3, '0'), uom: 'Pcs', pcsPerPack: 1 };
+      F.barcode.value = a ? a.barcode : '';
+      for (const k of ['code', 'name', 'supplier', 'category', 'packSize', 'lastBuy', 'sell', 'mrp', 'pcsPerPack']) F[k].value = d[k] ?? '';
+      F.uom.value = d.uom || 'Pcs';
+      calcMargin(); form.scrollIntoView({ block: 'start' }); (a ? F.name : F.barcode).focus();
+    }
+    function calcMargin() { const b = +F.lastBuy.value, s = +F.sell.value; margin.textContent = b > 0 && s > 0 ? 'Margin ' + Math.round((s - b) / s * 1000) / 10 + '%' : ''; }
+    for (const k of ['lastBuy', 'sell']) F[k].addEventListener('input', calcMargin);
+    async function save() {
+      const code = F.barcode.value.trim();
+      if (!validId(code)) return toast('Barcode me sirf letters, digits aur - _ . allowed hain', 'bad');
+      if (!editing && S.articles[code]) return toast('Ye barcode pehle se hai: ' + S.articles[code].name, 'bad');
+      if (!F.name.value.trim()) return toast('Article ka naam daalo', 'bad');
+      const ppp = Math.round(+F.pcsPerPack.value);
+      if (!(ppp >= 1)) return toast('Pcs per pack kam se kam 1 hona chahiye', 'bad');
+      if (!(+F.sell.value > 0)) return toast('Sell rate daalo', 'bad');
+      const old = S.articles[code] || {};
+      const data = { ...old, code: F.code.value.trim(), name: F.name.value.trim(), supplier: F.supplier.value.trim(), category: F.category.value.trim(), uom: F.uom.value, packSize: F.packSize.value.trim(), pcsPerPack: ppp, lastBuy: +F.lastBuy.value || 0, sell: +F.sell.value, mrp: +F.mrp.value || 0 };
+      delete data.barcode;
+      btn.disabled = true;
+      try { await put('articles', code, data); form.hidden = true; toast('Article save ho gaya'); } catch (e) { fail(e); } finally { btn.disabled = false; }
+    }
+    const root = el('div', { class: 'stack' }, addBtn, form, search, list);
+    function update() {
+      const q = search.value.trim().toLowerCase();
+      const arr = Object.values(S.articles).filter(a => !q || a.name.toLowerCase().includes(q) || a.barcode.includes(q)).sort((x, y) => x.name.localeCompare(y.name));
+      if (!Object.keys(S.articles).length) { list.replaceChildren(emptyState()); return; }
+      list.replaceChildren(...arr.map(a => el('div', { class: 'item click', onclick: () => open(a) },
+        el('div', {}, el('div', { class: 'name', text: a.name }), el('div', { class: 'meta', text: a.barcode + ' \u00B7 ' + (a.code || '') + ' \u00B7 ' + (a.supplier || '') }),
+          el('div', { class: 'meta', text: (a.uom || '') + ' \u00B7 ' + (a.packSize || '') + ' \u00B7 ' + (a.pcsPerPack || 1) + ' pcs/pack \u00B7 Buy ' + inr(a.lastBuy) })),
+        el('div', { class: 'num' }, inr(a.sell), el('small', { text: a.sell > 0 && a.lastBuy > 0 ? 'margin ' + Math.round((a.sell - a.lastBuy) / a.sell * 100) + '%' : '' })))));
+    }
+    return { root, update };
+  })();
+
+  // Report
+  V.report = (() => {
+    const content = el('div', { class: 'stack' });
+    const sn = el('input', { id: 'shopName', placeholder: 'Dukaan ka naam' }), sa = el('input', { id: 'shopAddr', placeholder: 'Pata' }), sp = el('input', { id: 'shopPhone', inputmode: 'tel', placeholder: 'Phone' });
+    const shopCard = el('div', { class: 'card form' }, el('h2', { text: 'Dukaan ki details (bill par dikhengi)' }), field('Naam', sn), field('Pata', sa), field('Phone', sp),
+      el('button', { text: 'Details save karo', onclick: async () => { try { await put('settings', 'shop', { name: sn.value.trim(), address: sa.value.trim(), phone: sp.value.trim() }); toast('Details save ho gayi'); } catch (e) { fail(e); } } }));
+    const root = el('div', { class: 'stack' }, content, shopCard);
+    let shopKey = null;
+    function syncShop() { const k = JSON.stringify(S.shop || {}); if (k !== shopKey && !shopCard.contains(document.activeElement)) { shopKey = k; const x = S.shop || {}; sn.value = x.name || ''; sa.value = x.address || ''; sp.value = x.phone || ''; } }
+    function section(title, nodes, emptyText) { return el('div', { class: 'card' }, el('h2', { text: title }), ...(nodes.length ? nodes : [el('div', { class: 'sub', text: emptyText })])); }
+    function line(name, meta, right, kind, sub) { return el('div', { class: 'item' }, el('div', {}, el('div', { class: 'name', text: name }), el('div', { class: 'meta', text: meta })), el('div', { class: 'num' }, right, sub ? el('small', { text: sub }) : null)); }
+    function update() {
+      const rowsMap = compute(), rows = Object.values(rowsMap), t = today();
+      const sum = f => rows.reduce((s, r) => s + f(r), 0);
+      const saleIn = n => S.sales.filter(s => { const d = daysBetween(s.date, t); return d >= 0 && d <= n; }).reduce((s, x) => s + x.qty * x.rate, 0);
+      const exp = [];
+      for (const r of rows) for (const b of r.batches) if (b.left > 0 && b.g.expiry) { const d = daysBetween(t, b.g.expiry); if (d <= 90) exp.push({ r, b, d }); }
+      exp.sort((x, y) => x.d - y.d);
+      const order = rows.filter(r => r.status[2] <= 2).sort((x, y) => x.status[2] - y.status[2]);
+      const slow = rows.filter(r => r.idle >= 60 && r.stock > 0).sort((x, y) => y.value - x.value);
+      const rises = S.grn.filter(g => g.master > 0 && g.rate > g.master * 1.05 && daysBetween(g.date, t) <= 30);
+      syncShop();
+      content.replaceChildren(
+        el('div', { class: 'tiles' }, tile('Stock value', inr(sum(r => r.value))), tile('Profit', inr(sum(r => r.profit))), tile('Articles', rows.length)),
+        el('div', { class: 'tiles' }, tile('Sale 30 din', inr(saleIn(30))), tile('Sale 60 din', inr(saleIn(60))), tile('Sale 90 din', inr(saleIn(90)))),
+        section('Order karna hai', order.map(r => line(r.a.name, r.stock <= 0 ? 'Stock khatam' : Math.floor(r.daysLeft ?? 0) + ' din ka maal bacha \u00B7 ' + (r.a.supplier || ''), num(r.stock), r.status[1], 'pcs')), 'Abhi sab maal theek hai.'),
+        section('Expiry (90 din ke andar)', exp.map(({ r, b, d }) => line(r.a.name, 'Batch ' + (b.g.batch || '-') + ' \u00B7 ' + prettyDate(b.g.expiry), d < 0 ? 'Expired' : d + ' din', d < 0 || d <= 30 ? 'bad' : 'warn', num(b.left) + ' pcs')), 'Koi maal expire hone wala nahi.'),
+        section('Slow aur dead stock (paisa fasa hai)', slow.map(r => line(r.a.name, r.idle + ' din se nahi bika \u00B7 ' + num(r.stock) + ' pcs', inr(r.value), r.status[1], r.idle >= 90 ? '30% discount do' : 'combo offer')), 'Koi maal 60 din se pada nahi hai.'),
+        section('Supplier ne rate badhaya (30 din)', rises.map(g => line((S.articles[g.barcode] || {}).name || g.barcode, prettyDate(g.date) + ' \u00B7 ' + (g.supplier || ''), inr(g.rate), 'bad', 'pehle ' + inr(g.master))), 'Koi rate badhne wala alert nahi.'),
+        el('div', { class: 'sub', text: 'Profit average buy rate se nikalta hai. GST aur kharcha isme minus nahi hai.' }));
+    }
+    return { root, update };
+  })();
+
+  // ---------- shell ----------
+  const TABS = [['stock', 'Stock'], ['sale', 'Sale'], ['grn', 'Maal aaya'], ['articles', 'Articles'], ['report', 'Report']];
+  const nav = $('#nav');
+  nav.replaceChildren(...TABS.map(([k, label]) => el('a', { href: '#' + k, 'data-k': k, text: label })));
+  function route() {
+    const h = location.hash.replace('#', '');
+    S.tab = V[h] ? h : 'stock';
+    $('#app').replaceChildren(V[S.tab].root);
+    for (const a of nav.children) { if (a.dataset.k === S.tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    refresh();
+  }
+  function refresh() {
+    $('#today').textContent = prettyDate(today());
+    const b = $('#banner'); b.replaceChildren();
+    if (!S.db) b.append(el('div', { class: 'banner', text: 'Login required.' }));
+    else if (S.dbError) b.append(el('div', { class: 'banner', text: 'Data load nahi ho paaya. Page dobara kholo.' }));
+    else if (!ready()) b.append(el('div', { class: 'banner', text: 'Data load ho raha hai...' }));
+    else if (Object.values(S.articles).some(a => a.demo) || S.grn.some(g => g.demo)) b.append(el('div', { class: 'banner' }, el('span', { text: 'Ye example data hai.' }), el('button', { class: 'ghost small', text: 'Example data hatao', onclick: async e => { e.target.disabled = true; try { await clearDemo(); toast('Example data hat gaya'); } catch (x) { fail(x); e.target.disabled = false; } } })));
+    V[S.tab].update();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  // ---------- Firebase authentication + tenant-scoped data ----------
+  // Start in a safe signed-out state: never show shop data before authentication.
+  showAuth('Email aur password se login karo, ya nayi dukaan register karo.');
+  try {
+    if (!window.firebase) throw new Error('Firebase SDK load nahi hua. Internet connection check karke hosted app kholo.');
+    firebase.initializeApp(firebaseConfig); auth=firebase.auth(); firestore=firebase.firestore();
+    auth.onAuthStateChanged(async user=>{
+      currentUser=user;
+      if(!user){shopId=null;S.db=null;$('#mainRoot').hidden=true;showAuth();return;}
+      try{
+        const profile=await firestore.collection('users').doc(user.uid).get();
+        if(!profile.exists || profile.data().status!=='active' || !profile.data().shopId){await auth.signOut();showAuth('Aapka account abhi pending hai. Master Admin approval ke baad access milega.');return;}
+        shopId=profile.data().shopId;S.db=makeTenantDb();$('#authRoot').hidden=true;$('#mainRoot').hidden=false;addAccountControls();
+        const sub=(col,assign)=>S.db.collection(col).onSnapshot(snap=>{assign(snap.docs.map(d=>({...d.data(),_id:d.id})));S.loaded[col]=true;refresh();},e=>{S.dbError=true;refresh();console.error(e);});
+        sub('articles',docs=>{S.articles={};docs.forEach(d=>{S.articles[d._id]={...d,barcode:d._id};});});
+        sub('grn',docs=>{S.grn=docs;});sub('sales',docs=>{S.sales=docs;});sub('bills',docs=>{S.bills=docs;});
+        S.db.doc('settings/shop').onSnapshot(d=>{S.shop=d.exists?d.data():{};refresh();},e=>console.error(e));refresh();
+      }catch(e){console.error(e);await auth.signOut();showAuth('Account verify nahi ho paaya. Admin se contact karo.');}
+    });
+  } catch(e) { console.error(e); showAuth('Firebase initialize nahi hua. Firebase config check karo.'); }
+
+})();
+</script>
+
+</body></html>
